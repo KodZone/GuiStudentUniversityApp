@@ -10,10 +10,13 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 
-
+// StudentList receives the students as a read-only List<Student>.
 @Composable
 fun StudentList(students: List<Student>) {
+    // Column displays each student's details below the previous student's.
     Column {
+        /* forEach runs once for each student in the list.
+           it is the current student, and toString() supplies the text to display. */
         students.forEach {
             Text(it.toString())
         }
@@ -22,10 +25,12 @@ fun StudentList(students: List<Student>) {
 
 @Composable
 fun App() {
-
-    // State list of students (Exercise 1)
+    /* Exercise 1: Create an empty list of Student objects that Compose can observe.
+       remember keeps the same list across recompositions. */
     val students = remember { mutableStateListOf<Student>() }
-    // State variables for input fields (Exercise 2)
+
+    /* Exercise 2: Store the current text from each input field.
+       Each field starts with an empty string. */
     val idState = remember { mutableStateOf("") }
     val nameState = remember { mutableStateOf("") }
     val courseState = remember { mutableStateOf("") }
@@ -33,8 +38,8 @@ fun App() {
 
     MaterialTheme {
         Column {
-
-            // Input fields
+            /* Each field displays the text stored in its state.
+               onValueChange receives the full updated text as it and saves it. */
             OutlinedTextField(
                 value = idState.value,
                 singleLine = true,
@@ -63,19 +68,23 @@ fun App() {
                 label = { Text("Enter mark") }
             )
 
-            // Add student button
             Button(
                 onClick = {
+                    // Create an Undergraduate using the details entered in the form.
                     val student = Undergraduate(
                         idState.value,
                         nameState.value,
                         courseState.value
                     )
 
+                    /* Convert the mark from text to an integer.
+                       The Elvis operator (?:) uses 0 if conversion fails. */
                     student.mark = markState.value.toIntOrNull() ?: 0
+
+                    // An Undergraduate is a type of Student, so it fits in the list.
                     students.add(student)
 
-                    // Clear inputs
+                    // Clear the form ready for the next student.
                     idState.value = ""
                     nameState.value = ""
                     courseState.value = ""
@@ -85,10 +94,9 @@ fun App() {
                 Text("Add Student")
             }
 
-            // Display list (Exercise 3)
+            /* Exercise 3: Pass the observable list to StudentList.
+               Compose updates the displayed list when a student is added. */
             StudentList(students)
         }
     }
 }
-
-
